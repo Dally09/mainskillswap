@@ -1,0 +1,343 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Home | SkillSwap
+{% endblock %}
+
+
+{% block content %}
+
+<div class="homepage">
+
+    <!-- Welcome section -->
+
+    <section class="welcome-section">
+
+        <div>
+
+            <h1>
+                Welcome back,
+                {{ user.first_name|default:user.username }}!
+            </h1>
+
+            <p>
+                Keep learning, sharing your knowledge
+                and growing with the SkillSwap community.
+            </p>
+
+        </div>
+
+        <a href="{% url 'skills:create' %}"
+           class="btn">
+
+            Offer a Skill
+
+        </a>
+
+    </section>
+
+
+    <!-- Dashboard statistics -->
+
+    <section class="homepage-stats">
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                <i class="stat-symbol">★</i>
+            </div>
+
+            <h3>My Skills</h3>
+
+            <p class="stat-number">
+                {{ my_skills_count }}
+            </p>
+
+            <a href="{% url 'skills:my_listings' %}">
+                Manage Listings
+            </a>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                <i class="stat-symbol">◆</i>
+            </div>
+
+            <h3>Learning Credits</h3>
+
+            <p class="stat-number">
+                {{ wallet.balance|default:0 }}
+            </p>
+
+            <a href="{% url 'bookings:my_bookings' %}">
+                View Bookings
+            </a>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                <i class="stat-symbol">▣</i>
+            </div>
+
+            <h3>Upcoming Sessions</h3>
+
+            <p class="stat-number">
+                {{ upcoming_bookings|length }}
+            </p>
+
+            <a href="{% url 'bookings:my_bookings' %}">
+                View Schedule
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Quick actions -->
+
+    <section class="homepage-section">
+
+        <div class="section-heading">
+
+            <h2>Quick Actions</h2>
+
+            <p>
+                What would you like to do today?
+            </p>
+
+        </div>
+
+
+        <div class="quick-actions-grid">
+
+            <a href="{% url 'skills:browse' %}"
+               class="action-card">
+
+                <span class="action-icon">⌕</span>
+
+                <h3>Explore Skills</h3>
+
+                <p>
+                    Discover skills offered by other members.
+                </p>
+
+            </a>
+
+
+            <a href="{% url 'skills:create' %}"
+               class="action-card">
+
+                <span class="action-icon">+</span>
+
+                <h3>Offer a Skill</h3>
+
+                <p>
+                    Share your knowledge with others.
+                </p>
+
+            </a>
+
+
+            <a href="{% url 'bookings:my_bookings' %}"
+               class="action-card">
+
+                <span class="action-icon">▦</span>
+
+                <h3>My Bookings</h3>
+
+                <p>
+                    View and manage your learning sessions.
+                </p>
+
+            </a>
+
+
+            <a href="{% url 'bookings:availability' %}"
+               class="action-card">
+
+                <span class="action-icon">◷</span>
+
+                <h3>My Availability</h3>
+
+                <p>
+                    Manage the hours you are available to teach.
+                </p>
+
+            </a>
+
+
+        </div>
+
+    </section>
+
+
+    <!-- Upcoming sessions -->
+
+    <section class="homepage-section">
+
+        <div class="section-heading">
+
+            <h2>Upcoming Sessions</h2>
+
+            <a href="{% url 'bookings:my_bookings' %}">
+                View All
+            </a>
+
+        </div>
+
+
+        <div class="homepage-list">
+
+            {% for booking in upcoming_bookings %}
+
+                <div class="homepage-list-item">
+
+                    <div>
+
+                        <h3>
+                            {{ booking.skill.title }}
+                        </h3>
+
+                        <p>
+
+                            {% if booking.learner_id == user.id %}
+
+                                Instructor:
+                                {{ booking.instructor.username }}
+
+                            {% else %}
+
+                                Learner:
+                                {{ booking.learner.username }}
+
+                            {% endif %}
+
+                        </p>
+
+                        <p>
+                            {{ booking.scheduled_for|date:"D, d M Y" }}
+                            at
+                            {{ booking.scheduled_for|date:"H:i" }}
+                        </p>
+
+                    </div>
+
+
+                    <span class="booking-status status-{{ booking.status|lower }}">
+
+                        {{ booking.get_status_display }}
+
+                    </span>
+
+                </div>
+
+            {% empty %}
+
+                <div class="empty-homepage">
+
+                    <p>You have no upcoming sessions.</p>
+
+                    <a href="{% url 'skills:browse' %}"
+                       class="btn">
+
+                        Find a Skill
+
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- Recently published skills -->
+
+    <section class="homepage-section">
+
+        <div class="section-heading">
+
+            <h2>Discover New Skills</h2>
+
+            <a href="{% url 'skills:browse' %}">
+                Explore All
+            </a>
+
+        </div>
+
+
+        <div class="homepage-skills-grid">
+
+            {% for skill in featured_skills %}
+
+                <div class="homepage-skill-card">
+
+                    <span class="category-label">
+                        {{ skill.category.name }}
+                    </span>
+
+                    <h3>
+                        {{ skill.title }}
+                    </h3>
+
+                    <p>
+                        {{ skill.description|truncatewords:15 }}
+                    </p>
+
+                    <p>
+                        Instructor:
+                        {{ skill.owner.username }}
+                    </p>
+
+
+                    {% if skill.cash_price_kes > 0 %}
+
+                        <strong>
+                            KES {{ skill.cash_price_kes|floatformat:2 }}
+                        </strong>
+
+                    {% endif %}
+
+
+                    {% if skill.credit_price > 0 %}
+
+                        <strong>
+                            {{ skill.credit_price }} Credits
+                        </strong>
+
+                    {% endif %}
+
+
+                    <a href="{% url 'skills:detail' skill.pk %}"
+                       class="btn">
+
+                        View Skill
+
+                    </a>
+
+                </div>
+
+            {% empty %}
+
+                <p>
+                    There are no new skills to discover yet.
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

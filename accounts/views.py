@@ -13,7 +13,7 @@ from wallet.models import Wallet
 
 def register_view(request):
     if request.user.is_authenticated:
-        return redirect('accounts:dashboard')
+        return redirect('home')
 
     if request.method == 'POST':
 

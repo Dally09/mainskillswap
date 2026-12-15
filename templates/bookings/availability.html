@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}
+My Availability | SkillSwap
+{% endblock %}
+
+
+{% block content %}
+
+<div class="booking-container">
+
+    <h2>Manage My Availability</h2>
+
+    <p>
+        Let learners know when you are available
+        to teach.
+    </p>
+
+
+    <div class="booking-card">
+
+        <h3>Add Availability</h3>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" class="btn">
+                Save Availability
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <div class="booking-card">
+
+        <h3>My Weekly Schedule</h3>
+
+        {% for availability in availability_windows %}
+
+            <div class="availability-item">
+
+                <div>
+
+                    <strong>
+                        {{ availability.get_weekday_display }}
+                    </strong>
+
+                    <p>
+                        {{ availability.start_time|time:"H:i" }}
+                        -
+                        {{ availability.end_time|time:"H:i" }}
+                    </p>
+
+                </div>
+
+
+                <form method="POST"
+                      action="{% url 'bookings:availability_delete' availability.pk %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="delete-btn"
+                            onclick="return confirm('Remove this availability?');">
+
+                        Remove
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% empty %}
+
+            <p>
+                You have not configured your availability yet.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

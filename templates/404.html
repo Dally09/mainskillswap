@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    404 - Page Not Found | SkillSwap
+{% endblock %}
+
+
+{% block content %}
+
+    <div class="error-page">
+
+        <div class="error-content">
+
+            <div class="error-icon">
+                <span>404</span>
+            </div>
+
+            <h1>Oops! Page Not Found</h1>
+
+            <p class="error-description">
+
+                The page you're looking for might have been moved,
+                deleted, or doesn't exist.
+
+            </p>
+
+            <p class="error-message-text">
+
+                Don't worry! There are plenty of skills waiting
+                for you to discover.
+
+            </p>
+
+
+            <div class="error-actions">
+
+                <a href="{% url 'skills:browse' %}"
+                   class="btn">
+
+                    Explore Skills
+
+                </a>
+
+                {% if user.is_authenticated %}
+
+                    <a href="{% url 'accounts:dashboard' %}"
+                       class="reset-link">
+
+                        Go to Dashboard
+
+                    </a>
+
+                {% else %}
+
+                    <a href="{% url 'accounts:login' %}"
+                       class="reset-link">
+
+                        Login
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+            <p class="error-code">
+                Error Code: 404
+            </p>
+
+        </div>
+
+    </div>
+
+{% endblock %}

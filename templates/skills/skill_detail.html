@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {{ skill.title }} | SkillSwap
+{% endblock %}
+
+
+{% block content %}
+
+    <div class="skill-detail">
+
+        <div class="skill-detail-card">
+
+        <span class="category-label">
+            {{ skill.category.name }}
+        </span>
+
+
+            <h2>
+                {{ skill.title }}
+            </h2>
+
+
+            <p class="skill-description">
+                {{ skill.description|linebreaksbr }}
+            </p>
+
+
+            <div class="detail-section">
+
+                <h3>Instructor Information</h3>
+
+                <p>
+                    <strong>Name:</strong>
+
+                    {% if skill.owner.get_full_name %}
+                        {{ skill.owner.get_full_name }}
+                    {% else %}
+                        {{ skill.owner.username }}
+                    {% endif %}
+                </p>
+
+                <p>
+                    <strong>Location:</strong>
+
+                    {{ skill.owner.profile.location|default:"Not provided" }}
+                </p>
+
+                <p>
+                    <strong>Biography:</strong>
+
+                    {{ skill.owner.profile.bio|default:"No biography available." }}
+                </p>
+
+            </div>
+
+
+            <div class="detail-section">
+
+                <h3>Session Information</h3>
+
+                <p>
+                    <strong>Duration:</strong>
+                    {{ skill.get_duration_minutes_display }}
+                </p>
+
+                <p>
+                    <strong>Cash Price:</strong>
+
+                    {% if skill.cash_price_kes > 0 %}
+
+                        KES {{ skill.cash_price_kes|floatformat:2 }}
+
+                    {% else %}
+
+                        Not available
+
+                    {% endif %}
+
+                </p>
+
+
+                <p>
+                    <strong>Credit Price:</strong>
+
+                    {% if skill.credit_price > 0 %}
+
+                        {{ skill.credit_price }} Credits
+
+                    {% else %}
+
+                        Not available
+
+                    {% endif %}
+
+                </p>
+
+            </div>
+
+
+            {% if user == skill.owner %}
+
+                <div class="owner-actions">
+
+                    <a href="{% url 'skills:edit' skill.pk %}"
+                       class="btn">
+                        Edit Listing
+                    </a>
+
+                    <a href="{% url 'skills:my_listings' %}"
+                       class="reset-link">
+                        My Listings
+                    </a>
+
+                    <form method="POST"
+                          action="{% url 'skills:delete' skill.pk %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="delete-btn"
+                                onclick="return confirm('Are you sure you want to delete this skill?');">
+
+                            Delete Listing
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% else %}
+
+                {% if user.is_authenticated %}
+
+                    <div class="booking-placeholder">
+
+                        <h3>Ready to learn this skill?</h3>
+
+                        <p>
+                            Request a one-on-one session with this instructor.
+                        </p>
+
+                        <a href="{% url 'bookings:create' skill.pk %}"
+                           class="btn">
+
+                            Book a Session
+
+                        </a>
+
+                    </div>
+
+                {% else %}
+
+                    <p>
+                        <a href="{% url 'accounts:login' %}">
+                            Login
+                        </a>
+                        to continue.
+                    </p>
+
+                {% endif %}
+
+            {% endif %}
+
+
+        </div>
+
+    </div>
+
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}
+My Listings | SkillSwap
+{% endblock %}
+
+
+{% block content %}
+
+<div class="marketplace">
+
+    <div class="marketplace-header">
+
+        <h2>My Skill Listings</h2>
+
+        <a href="{% url 'skills:create' %}"
+           class="btn">
+            Add New Skill
+        </a>
+
+    </div>
+
+
+    <div class="skill-grid">
+
+        {% for skill in skills %}
+
+            <div class="skill-card">
+
+                <span class="category-label">
+                    {{ skill.category.name }}
+                </span>
+
+                <h3>
+                    {{ skill.title }}
+                </h3>
+
+                <p>
+                    {{ skill.description|truncatewords:15 }}
+                </p>
+
+                <p>
+                    <strong>Cash:</strong>
+                    KES {{ skill.cash_price_kes|floatformat:2 }}
+                </p>
+
+                <p>
+                    <strong>Credits:</strong>
+                    {{ skill.credit_price }}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+
+                    {% if skill.is_active %}
+                        Published
+                    {% else %}
+                        Inactive
+                    {% endif %}
+
+                </p>
+
+                <div class="owner-actions">
+
+                    <a href="{% url 'skills:detail' skill.pk %}"
+                       class="btn">
+                        View
+                    </a>
+
+                    <a href="{% url 'skills:edit' skill.pk %}"
+                       class="btn">
+                        Edit
+                    </a>
+
+                    <form method="POST"
+                          action="{% url 'skills:delete' skill.pk %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="delete-btn"
+                                onclick="return confirm('Delete this listing?');">
+
+                            Delete
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-state">
+
+                <h3>You haven't listed any skills yet.</h3>
+
+                <p>
+                    Start sharing your knowledge with others.
+                </p>
+
+                <a href="{% url 'skills:create' %}"
+                   class="btn">
+                    Publish Your First Skill
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

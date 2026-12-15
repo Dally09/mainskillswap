@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+
+{% block title %}
+My Bookings | SkillSwap
+{% endblock %}
+
+
+{% block content %}
+
+<div class="booking-container">
+
+    <h2>My Bookings</h2>
+
+    <p>
+        View and manage your learning sessions.
+    </p>
+
+
+    <!-- Bookings requested by the current user -->
+
+    <div class="booking-card">
+
+        <h3>Sessions I'm Learning</h3>
+
+
+        {% for booking in learner_bookings %}
+
+            <div class="booking-item">
+
+                <h4>
+                    {{ booking.skill.title }}
+                </h4>
+
+                <p>
+                    <strong>Instructor:</strong>
+                    {{ booking.instructor.username }}
+                </p>
+
+                <p>
+                    <strong>Date:</strong>
+                    {{ booking.scheduled_for|date:"D, d M Y" }}
+                </p>
+
+                <p>
+                    <strong>Time:</strong>
+                    {{ booking.scheduled_for|date:"H:i" }}
+                </p>
+
+                <p>
+                    <strong>Duration:</strong>
+                    {{ booking.duration_minutes }} minutes
+                </p>
+
+                <p>
+                    <strong>Payment:</strong>
+                    {{ booking.get_payment_method_display }}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+
+                    <span class="booking-status status-{{ booking.status|lower }}">
+                        {{ booking.get_status_display }}
+                    </span>
+                </p>
+
+
+                {% if booking.status == 'PENDING' or booking.status == 'CONFIRMED' %}
+
+                    <form method="POST"
+                          action="{% url 'bookings:cancel' booking.pk %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="delete-btn"
+                                onclick="return confirm('Cancel this booking?');">
+
+                            Cancel Booking
+
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
+        {% empty %}
+
+            <p>
+                You haven't requested any learning sessions yet.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- Bookings received by the current user -->
+
+    <div class="booking-card">
+
+        <h3>Sessions I'm Teaching</h3>
+
+
+        {% for booking in instructor_bookings %}
+
+            <div class="booking-item">
+
+                <h4>
+                    {{ booking.skill.title }}
+                </h4>
+
+                <p>
+                    <strong>Learner:</strong>
+                    {{ booking.learner.username }}
+                </p>
+
+                <p>
+                    <strong>Date:</strong>
+                    {{ booking.scheduled_for|date:"D, d M Y" }}
+                </p>
+
+                <p>
+                    <strong>Time:</strong>
+                    {{ booking.scheduled_for|date:"H:i" }}
+                </p>
+
+                <p>
+                    <strong>Duration:</strong>
+                    {{ booking.duration_minutes }} minutes
+                </p>
+
+                <p>
+                    <strong>Payment Method:</strong>
+                    {{ booking.get_payment_method_display }}
+                </p>
+
+                <p>
+                    <strong>Learner's Message:</strong>
+                    {{ booking.learner_message|default:"No message provided." }}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+
+                    <span class="booking-status status-{{ booking.status|lower }}">
+                        {{ booking.get_status_display }}
+                    </span>
+
+                </p>
+
+
+                {% if booking.status == 'PENDING' %}
+
+                    <div class="booking-actions">
+
+                        <form method="POST"
+                              action="{% url 'bookings:respond' booking.pk %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    name="action"
+                                    value="confirm"
+                                    class="btn">
+
+                                Confirm
+
+                            </button>
+
+
+                            <button type="submit"
+                                    name="action"
+                                    value="reject"
+                                    class="delete-btn">
+
+                                Reject
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                {% endif %}
+
+
+                {% if booking.status == 'PENDING' or booking.status == 'CONFIRMED' %}
+
+                    <form method="POST"
+                          action="{% url 'bookings:cancel' booking.pk %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="delete-btn"
+                                onclick="return confirm('Cancel this booking?');">
+
+                            Cancel Booking
+
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
+        {% empty %}
+
+            <p>
+                You haven't received any booking requests yet.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

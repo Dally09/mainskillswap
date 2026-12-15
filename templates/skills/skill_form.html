@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}
+{{ page_title }} | SkillSwap
+{% endblock %}
+
+
+{% block content %}
+
+<div class="auth-container">
+
+    <h2>{{ page_title }}</h2>
+
+    <p>
+        Share your knowledge with the SkillSwap community.
+    </p>
+
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+
+        {% if form.non_field_errors %}
+
+            <div class="error-message">
+                {{ form.non_field_errors }}
+            </div>
+
+        {% endif %}
+
+
+        {% for field in form %}
+
+            <div class="form-group">
+
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+
+                    <small>
+                        {{ field.help_text }}
+                    </small>
+
+                {% endif %}
+
+                {% for error in field.errors %}
+
+                    <div class="error-message">
+                        {{ error }}
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endfor %}
+
+
+        <button type="submit" class="btn">
+            {{ button_text }}
+        </button>
+
+
+        <a href="{% url 'skills:browse' %}"
+           class="reset-link">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

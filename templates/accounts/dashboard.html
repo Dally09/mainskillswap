@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    Dashboard | SkillSwap
+{% endblock %}
+
+
+{% block content %}
+
+    <div class="dashboard">
+
+        <h2>
+            Welcome, {{ user.first_name|default:user.username }}!
+        </h2>
+
+        <p>
+            Welcome to your SkillSwap dashboard.
+        </p>
+
+
+        <div class="dashboard-card">
+
+            <h3>Account Information</h3>
+
+            <p>
+                <strong>Username:</strong>
+                {{ user.username }}
+            </p>
+
+            <p>
+                <strong>Email:</strong>
+                {{ user.email }}
+            </p>
+
+            <p>
+                <strong>Location:</strong>
+                {{ profile.location|default:"Not provided" }}
+            </p>
+
+        </div>
+
+
+        <div class="dashboard-card">
+
+            <h3>My Learning Wallet</h3>
+
+            <p>
+                Available Credits:
+                <strong>{{ wallet.balance }}</strong>
+            </p>
+
+        </div>
+
+
+        <a href="{% url 'accounts:profile' %}" class="btn">
+            Complete My Profile
+        </a>
+
+        <div class="dashboard-actions">
+
+            <a href="{% url 'skills:browse' %}"
+               class="btn">
+                Explore Skills
+            </a>
+
+            <a href="{% url 'skills:create' %}"
+               class="btn">
+                Offer a Skill
+            </a>
+
+            <a href="{% url 'skills:my_listings' %}"
+               class="btn">
+                Manage My Listings
+            </a>
+
+        </div>
+
+    </div>
+
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Book {{ skill.title }} | SkillSwap
+{% endblock %}
+
+
+{% block content %}
+
+<div class="booking-container">
+
+    <div class="booking-card">
+
+        <h2>Book a Learning Session</h2>
+
+
+        <div class="booking-skill-information">
+
+            <h3>{{ skill.title }}</h3>
+
+            <p>
+                Instructor:
+
+                {% if skill.owner.get_full_name %}
+                    {{ skill.owner.get_full_name }}
+                {% else %}
+                    {{ skill.owner.username }}
+                {% endif %}
+
+            </p>
+
+            <p>
+                Duration:
+                {{ skill.get_duration_minutes_display }}
+            </p>
+
+
+            <p>
+                Cash price:
+
+                {% if skill.cash_price_kes > 0 %}
+
+                    KES {{ skill.cash_price_kes|floatformat:2 }}
+
+                {% else %}
+
+                    Not available
+
+                {% endif %}
+
+            </p>
+
+
+            <p>
+                Credit price:
+
+                {% if skill.credit_price > 0 %}
+
+                    {{ skill.credit_price }} credits
+
+                {% else %}
+
+                    Not available
+
+                {% endif %}
+
+            </p>
+
+        </div>
+
+
+        <h3>Select Your Session Details</h3>
+
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+
+            {% if form.non_field_errors %}
+
+                <div class="error-message">
+                    {{ form.non_field_errors }}
+                </div>
+
+            {% endif %}
+
+
+            {% for field in form %}
+
+                <div class="form-group">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+
+                        <div class="error-message">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+
+            <button type="submit" class="btn">
+                Submit Booking Request
+            </button>
+
+
+            <a href="{% url 'skills:detail' skill.pk %}"
+               class="reset-link">
+
+                Back to Skill
+
+            </a>
+
+        </form>
+
+
+        <p class="booking-notice">
+
+            Your request will remain pending until
+            the instructor confirms it. Payment
+            processing will be available in a later phase.
+
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

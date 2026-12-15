@@ -1,0 +1,272 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Explore Skills | SkillSwap
+{% endblock %}
+
+
+{% block content %}
+
+<div class="marketplace">
+
+    <div class="marketplace-header">
+
+        <div>
+            <h2>Explore Skills</h2>
+
+            <p>
+                Discover skills and learn from people
+                within your community.
+            </p>
+        </div>
+
+        {% if user.is_authenticated %}
+
+            <a href="{% url 'skills:create' %}"
+               class="btn">
+                Offer a Skill
+            </a>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- Search and filtering -->
+
+    <div class="search-container">
+
+        <form method="GET">
+
+            <div class="filter-grid">
+
+                <div class="form-group">
+                    <label for="{{ search_form.q.id_for_label }}">
+                        Search
+                    </label>
+
+                    {{ search_form.q }}
+                </div>
+
+
+                <div class="form-group">
+                    <label>
+                        Category
+                    </label>
+
+                    {{ search_form.category }}
+                </div>
+
+
+                <div class="form-group">
+                    <label>
+                        Payment Method
+                    </label>
+
+                    {{ search_form.payment_method }}
+                </div>
+
+
+                <div class="form-group">
+                    <label>
+                        Minimum Price
+                    </label>
+
+                    {{ search_form.min_price }}
+                </div>
+
+
+                <div class="form-group">
+                    <label>
+                        Maximum Price
+                    </label>
+
+                    {{ search_form.max_price }}
+                </div>
+
+
+                <div class="form-group">
+                    <label>
+                        Sort By
+                    </label>
+
+                    {{ search_form.sort }}
+                </div>
+
+            </div>
+
+
+            {% if search_form.non_field_errors %}
+
+                <div class="error-message">
+                    {{ search_form.non_field_errors }}
+                </div>
+
+            {% endif %}
+
+            {% for field in search_form %}
+
+                {% for error in field.errors %}
+
+                    <div class="error-message">
+                        {{ error }}
+                    </div>
+
+                {% endfor %}
+
+            {% endfor %}
+
+
+            <div class="filter-actions">
+
+                <button type="submit" class="btn">
+                    Search Skills
+                </button>
+
+                <a href="{% url 'skills:browse' %}"
+                   class="reset-link">
+                    Clear Filters
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- Skill listings -->
+
+    <div class="skill-grid">
+
+        {% for skill in skills %}
+
+            <div class="skill-card">
+
+                <div class="skill-card-header">
+
+                    <span class="category-label">
+                        {{ skill.category.name }}
+                    </span>
+
+                </div>
+
+
+                <h3>
+                    {{ skill.title }}
+                </h3>
+
+
+                <p>
+                    {{ skill.description|truncatewords:20 }}
+                </p>
+
+
+                <div class="skill-owner">
+
+                    <strong>
+                        Instructor:
+                    </strong>
+
+                    {% if skill.owner.get_full_name %}
+                        {{ skill.owner.get_full_name }}
+                    {% else %}
+                        {{ skill.owner.username }}
+                    {% endif %}
+
+                </div>
+
+
+                <div class="skill-pricing">
+
+                    {% if skill.cash_price_kes > 0 %}
+
+                        <p>
+                            <strong>
+                                KES {{ skill.cash_price_kes|floatformat:2 }}
+                            </strong>
+                        </p>
+
+                    {% endif %}
+
+
+                    {% if skill.credit_price > 0 %}
+
+                        <p>
+                            <strong>
+                                {{ skill.credit_price }} Credits
+                            </strong>
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+
+                <p class="duration">
+                    Duration:
+                    {{ skill.get_duration_minutes_display }}
+                </p>
+
+
+                <a href="{% url 'skills:detail' skill.pk %}"
+                   class="btn">
+                    View Details
+                </a>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-state">
+
+                <h3>No Skills Found</h3>
+
+                <p>
+                    Try changing your search criteria
+                    or clearing the filters.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- Pagination -->
+
+    {% if page_obj.paginator.num_pages > 1 %}
+
+        <div class="pagination">
+
+            {% if page_obj.has_previous %}
+
+                <a href="?{{ query_string }}{% if query_string %}&{% endif %}page={{ page_obj.previous_page_number }}">
+                    Previous
+                </a>
+
+            {% endif %}
+
+
+            <span>
+                Page {{ page_obj.number }}
+                of {{ page_obj.paginator.num_pages }}
+            </span>
+
+
+            {% if page_obj.has_next %}
+
+                <a href="?{{ query_string }}{% if query_string %}&{% endif %}page={{ page_obj.next_page_number }}">
+                    Next
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
